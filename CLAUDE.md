@@ -1,7 +1,13 @@
 # CLAUDE.md
 
 ## About You
-Fill in your details here. Tell Claude about your experience level, what you're comfortable with, how you like things explained, and any preferences for code style or communication.
+- **Name**: Adam
+- **Background**: Conversational AI / voice AI space (Cognigy experience). Comfortable with technical concepts, APIs, and integrations.
+- **Current goal**: Preparing for a Solutions Engineer interview at Vapi. Building a live demo of an AI-powered voice agent for inbound appointment scheduling to present to a mock VP of Operations and technical lead.
+- **Experience level**: Technical but not primarily a developer — strong on architecture, integrations, and presenting technical solutions to business stakeholders. Comfortable following guided build plans.
+- **Platform**: macOS (Darwin)
+- **Preferences**: Explain things clearly, keep it practical. No unnecessary complexity. Focus on getting the demo working and being able to defend the build in the interview.
+- **Demo niche**: "Carebridge Health Systems" — a massive national healthcare system (150+ hospitals, 1,800 clinics, 22 states). Adapted from the dental practice template — same architecture, only business_config.json and Vapi system prompt change. Full demo story documented in DEMO_STORY.md.
 
 ## The Plan & Progress System
 
@@ -44,9 +50,21 @@ Every new chat session must follow this sequence:
 
 If you think something should be done differently, explain why and let me decide. Do not add features, refactor code, or change the approach on your own.
 
+## Vapi Assistant Updates — HARD RULE
+
+**NEVER make direct API calls to PATCH the Vapi assistant or tools.** Always use `python3.11 update_assistant.py` with the appropriate flag. This script does GET-merge-PATCH to preserve Adam's UI edits. Available commands:
+- `--prompt FILE` — Update system prompt
+- `--server-url URL` — Update server URL on assistant + all standalone tools
+- `--show-tools` — Show detailed tool config
+- `--set-tool-ids ID1,ID2,...` — Replace model.toolIds (for migrating inline→standalone)
+- `--upload-file FILE` — Upload file to Vapi + attach as knowledge base (visible in Files tab)
+- (no args) — Show current config summary
+
+If you need to do something the script doesn't support, **add a new flag to the script first**, then use it. NEVER bypass with raw `requests.patch()` or curl. No exceptions.
+
 ## Server Management
 
-- When the server needs restarting, just do it — never ask Tom to restart it. This is your job.
+- When the server needs restarting, just do it — never ask Adam to restart it. This is your job.
 
 ## Code Style
 

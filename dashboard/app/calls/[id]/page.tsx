@@ -1,0 +1,138 @@
+"use client";
+
+import { useEffect, useState, use } from "react";
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { OutcomeBadge } from "@/components/outcome-badge";
+import { UrgencyBadge } from "@/components/urgency-badge";
+import { Transcript } from "@/components/transcript";
+import { fetchCall } from "@/lib/api";
+import { formatDateTime, formatDuration, formatPhone } from "@/lib/formatters";
+import type { CallLog } from "@/lib/types";
+
+export default function CallDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
+  const [call, setCall] = useState<CallLog | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchCall(Number(id))
+      .then(setCall)
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-48" />
+        <Skeleton className="h-48 rounded-xl" />
+        <Skeleton className="h-96 rounded-xl" />
+      </div>
+    );
+  }
+
+  if (!call) {
+    return <p className="text-muted-foreground">Call not found.</p>;
+  }
+
+  return (
+    <div className="space-y-6">
+      <Link
+        href="/calls"
+        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeft className="h-4 w-4" /> Back to calls
+      </Link>
+
+      {/* Header */}
+      <div className="flex items-start justify-between">
+        <div>
+          <h2 className="text-2xl font-semibold">
+            {call.caller_name || "Unknown Caller"}
+          </h2>
+          <p className="text-muted-foreground">
+            {formatPhone(call.caller_phone)}
+          </p>
+        </div>
+        <OutcomeBadge outcome={call.outcome} />
+      </div>
+
+      {/* Summary */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">Call Summary</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2 text-sm">
+          <p>
+            <span className="text-muted-foreground">Started:</span>{" "}
+            {formatDateTime(call.started_at)}
+          </p>
+          <p>
+            <span className="text-muted-foreground">Duration:</span>{" "}
+            {formatDuration(call.duration_seconds)}
+          </p>
+          {call.summary && <p>{call.summary}</p>}
+        </CardContent>
+      </Card>
+
+      {/* Transcript */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm">Transcript</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Transcript turns={call.transcript || []} />
+        </CardContent>
+      </Card>
+
+      {/* Linked appointments */}
+      {call.appointments && call.appointments.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">Appointments</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {call.appointments.map((apt) => (
+              <div
+                key={apt.id}
+                className="flex items-center justify-between rounded-md border px-3 py-2 text-sm"
+              >
+                <span>
+                  {formatDateTime(apt.start_time)} &ndash;{" "}
+                  {formatDateTime(apt.end_time)}
+                </span>
+                <OutcomeBadge outcome={apt.status} />
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Linked messages */}
+      {call.messages && call.messages.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">Messages</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {call.messages.map((msg) => (
+              <div
+                key={msg.id}
+                className="flex items-start justify-between rounded-md border px-3 py-2 text-sm"
+              >
+                <p>{msg.message_text}</p>
+                <UrgencyBadge urgency={msg.urgency} />
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

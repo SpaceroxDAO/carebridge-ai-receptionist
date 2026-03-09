@@ -1,0 +1,44 @@
+{
+  "name": "Emma - Carebridge Health Receptionist",
+  "model": {
+    "provider": "openai",
+    "model": "gpt-4o",
+    "temperature": 0.7,
+    "toolIds": [
+      "fc6bc33b-3b76-4a78-9369-a3cd209aa5ec",
+      "a49096eb-35cc-44b6-9429-df60e10c787c",
+      "9464c6ca-6ef5-416c-9ea5-72500cf8da4a",
+      "1c997131-6124-48db-b16f-65a3be3c23eb",
+      "cda4a85d-a2c5-4c89-9d33-22024be7e9bd",
+      "f398c88c-e426-4a27-be77-d79e03b291d3",
+      "0cabce92-786a-4135-bc34-6b1d6ba486ac"
+    ],
+    "messages": [
+      {
+        "role": "system",
+        "content": "See live assistant for current prompt (managed via Vapi dashboard + update_assistant.py)"
+      }
+    ]
+  },
+  "voice": {
+    "provider": "11labs",
+    "model": "eleven_turbo_v2_5",
+    "voiceId": "7YaUDeaStRuoYg3FKsmU",
+    "stability": 0.5,
+    "similarityBoost": 0.75
+  },
+  "transcriber": {
+    "model": "nova-3",
+    "language": "en",
+    "provider": "deepgram"
+  },
+  "firstMessage": "Hello, thank you for calling Carebridge Health Systems. This is Emma, how can I help you today?",
+  "firstMessageMode": "assistant-speaks-first",
+  "serverUrl": "(ngrok URL — changes on restart)",
+  "backchannelingEnabled": true,
+  "server": {
+    "url": "(ngrok URL — changes on restart)",
+    "timeoutSeconds": 20
+  },
+  "note": "This is a reference snapshot. Tools are standalone (visible in dashboard Functions tab). Prompt is managed in Vapi dashboard. Use update_assistant.py for all changes."
+}

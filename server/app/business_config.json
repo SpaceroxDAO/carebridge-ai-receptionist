@@ -1,0 +1,106 @@
+{
+  "business": {
+    "name": "Carebridge Health Systems",
+    "phone": "+1 (800) 555-2273",
+    "email": "appointments@carebridgehealth.com",
+    "website": "www.carebridgehealth.com",
+    "address": "1200 Medical Center Drive, Suite 400, Boston, MA 02115",
+    "about": "Carebridge Health Systems is one of the nation's leading healthcare networks, operating over 150 hospitals and 1,800 clinics across 22 states. We provide comprehensive primary care, specialist consultations, diagnostic services, and preventive health programs. Our mission is to make quality healthcare accessible to every community we serve. Founded in 1994, we now serve over 12 million patients annually with a team of more than 45,000 healthcare professionals.",
+    "nurse_hotline": "+1 (800) 555-2274",
+    "patient_portal": "portal.carebridgehealth.com",
+    "pharmacy": "+1 (800) 555-2275"
+  },
+  "booking_hours": {
+    "monday": "9:00 AM - 5:00 PM",
+    "tuesday": "9:00 AM - 5:00 PM",
+    "wednesday": "9:00 AM - 5:00 PM",
+    "thursday": "9:00 AM - 5:00 PM",
+    "friday": "9:00 AM - 5:00 PM",
+    "saturday": "Closed",
+    "sunday": "Closed"
+  },
+  "services": [
+    {
+      "name": "Primary Care Consultation",
+      "duration": "30 min",
+      "price": "$150",
+      "description": "A general visit with a primary care physician for new symptoms, ongoing health concerns, medication reviews, or follow-ups. This is the best starting point if you're not sure what type of appointment you need.",
+      "preparation": "Bring your insurance card, photo ID, a list of current medications, and any questions you'd like to discuss."
+    },
+    {
+      "name": "Specialist Referral Consultation",
+      "duration": "30 min",
+      "price": "$200",
+      "description": "A consultation with a specialist such as cardiology, dermatology, orthopedics, endocrinology, or neurology. A referral from your primary care provider may be required depending on your insurance plan.",
+      "preparation": "Bring your referral paperwork, any relevant imaging or test results, and your insurance card."
+    },
+    {
+      "name": "Annual Wellness Exam",
+      "duration": "60 min",
+      "price": "$250",
+      "description": "A comprehensive yearly checkup including vitals, blood work, health screenings, and a review of your overall health and wellness goals. Many insurance plans cover this at no additional cost as preventive care.",
+      "preparation": "Fast for 8 to 12 hours before your appointment if blood work is included. Bring your insurance card and a list of current medications."
+    },
+    {
+      "name": "Urgent Care Visit",
+      "duration": "30 min",
+      "price": "$175",
+      "description": "For non-emergency issues that need prompt attention, such as minor injuries, infections, flu symptoms, sprains, minor burns, allergic reactions, or ear and eye infections. No appointment needed at walk-in locations, but scheduling guarantees a shorter wait.",
+      "preparation": "No special preparation needed. Bring your insurance card and photo ID."
+    },
+    {
+      "name": "Telehealth Consultation",
+      "duration": "30 min",
+      "price": "$100",
+      "description": "A video or phone consultation with a provider from the comfort of your home. Ideal for follow-up visits, prescription renewals, mental health check-ins, cold and flu symptoms, skin concerns, and general medical advice.",
+      "preparation": "Make sure you have a stable internet connection and a quiet, private space. Have your medications and any relevant documents nearby."
+    },
+    {
+      "name": "Lab Work & Diagnostics",
+      "duration": "30 min",
+      "price": "$75 - $300",
+      "description": "Blood tests, urinalysis, imaging referrals, cholesterol panels, glucose testing, thyroid panels, STI screenings, and other diagnostic services. Pricing varies based on the specific tests ordered.",
+      "preparation": "Some tests require fasting for 8 to 12 hours. Your provider will give you specific instructions when ordering the tests. Drink plenty of water before blood draws."
+    },
+    {
+      "name": "Physical Therapy Session",
+      "duration": "60 min",
+      "price": "$125",
+      "description": "One-on-one rehabilitation sessions for injury recovery, post-surgical rehab, chronic pain management, mobility improvement, and sports injuries. Treatment plans are customized to your specific needs and goals.",
+      "preparation": "Wear comfortable, loose-fitting clothing and athletic shoes. Bring any imaging results or referral paperwork from your doctor."
+    },
+    {
+      "name": "Mental Health Consultation",
+      "duration": "30 min",
+      "price": "$175",
+      "description": "Confidential sessions with a licensed mental health professional for anxiety, depression, stress management, grief counseling, ADHD evaluation, sleep issues, and other behavioral health concerns. Available in-person or via telehealth.",
+      "preparation": "No special preparation needed. Consider writing down your main concerns or questions beforehand so you can make the most of your time."
+    }
+  ],
+  "faqs": {
+    "hours": "Our appointment booking hours are Monday through Friday, nine AM to five PM Eastern Time. Our twenty-four seven nurse hotline is always available at 1-800-555-2274 for urgent medical questions outside of regular hours.",
+    "location": "Our main administrative office is at 1200 Medical Center Drive, Suite 400, Boston, Massachusetts. We have over 1,800 clinic locations across 22 states. You can find the nearest location by visiting our website at www.carebridgehealth.com or calling us and we'll help you find one close to you.",
+    "parking": "Free parking is available at all Carebridge clinic locations. Most facilities also offer valet parking for patients with mobility needs. Handicap accessible parking is available at every entrance.",
+    "cancellation": "We ask for at least 24 hours notice for cancellations. Late cancellations or no-shows may incur a $50 fee. You can cancel by calling us, through the patient portal at portal.carebridgehealth.com, or the AI receptionist can cancel it for you right now.",
+    "insurance": "We accept most major insurance plans including Blue Cross Blue Shield, Aetna, Cigna, UnitedHealthcare, Humana, Kaiser Permanente, Medicare, and Medicaid. If you're not sure whether we accept your plan, give us your plan details and we can verify coverage before your visit. Many preventive services like annual wellness exams are covered at no additional cost.",
+    "emergency": "If you are experiencing a medical emergency, please hang up and call 911 immediately. For urgent but non-emergency concerns, our 24/7 nurse hotline is available at 1-800-555-2274, or you can visit your nearest Carebridge Urgent Care center. Urgent care centers are open seven days a week from 8 AM to 8 PM.",
+    "payment": "We accept all major credit cards, debit cards, HSA and FSA cards, and personal checks. We also offer flexible payment plans for balances over $500. Co-pays are collected at the time of your visit. If you have questions about your bill, our billing department can be reached through the main phone line.",
+    "new_patients": "We absolutely welcome new patients! You can schedule your first appointment right now by letting me know what you need. For your first visit, please bring your insurance card, a government-issued photo ID, a list of current medications including dosages, and any relevant medical records or imaging from previous providers. We recommend arriving 15 minutes early to complete intake paperwork.",
+    "covid": "We follow all current CDC guidelines for COVID-19 safety. Masks are available at all locations for anyone who wants one. We offer COVID-19 testing with results in 24 to 48 hours, vaccinations and boosters for all eligible patients, and telehealth options for patients who prefer remote consultations. If you're experiencing COVID symptoms, we recommend booking a telehealth visit first.",
+    "telehealth": "Telehealth appointments are available for many visit types including primary care follow-ups, mental health consultations, prescription renewals, cold and flu symptoms, skin concerns, and general medical advice. You can join from any device with a camera and internet connection. The visit works just like an in-person appointment, and your provider can send prescriptions directly to your pharmacy. Telehealth visits are $100, and most insurance plans cover them the same as in-person visits.",
+    "records": "You can request medical records through our patient portal at portal.carebridgehealth.com, or by contacting our records department through the main phone line. HIPAA-compliant records transfers to other providers typically take 3 to 5 business days. You can also download your own records instantly through the patient portal.",
+    "referrals": "If you need a specialist referral, your primary care provider can submit one during your appointment. Many of our specialists are available within the Carebridge network, which means faster scheduling and seamless care coordination. Your records transfer automatically between Carebridge providers. Some insurance plans require a referral before seeing a specialist, so check with your plan or ask us and we can look into it for you.",
+    "prescriptions": "Your provider can send prescriptions directly to your preferred pharmacy during or after your visit, including telehealth visits. For prescription renewals, you can book a telehealth consultation, which is the fastest option. If you need a refill between appointments, contact us through the patient portal or call the pharmacy line at 1-800-555-2275.",
+    "wait_times": "We do our best to keep wait times under 15 minutes for scheduled appointments. Urgent care walk-in wait times vary but are typically 20 to 45 minutes. Scheduling an appointment, even for urgent care, guarantees a shorter wait. You can check current urgent care wait times on our website.",
+    "accessibility": "All Carebridge facilities are fully ADA compliant. We offer wheelchair accessible entrances and exam rooms, interpreter services for over 200 languages, TTY and relay services for deaf and hard of hearing patients, large print and braille materials upon request, and service animals are welcome at all locations.",
+    "children": "We provide pediatric care for children of all ages, from newborns through age 17. Well-child visits, vaccinations, sick visits, and developmental screenings are all available. For your child's first visit, bring their immunization records and insurance card. A parent or legal guardian must be present for patients under 18.",
+    "patient_portal": "Our patient portal at portal.carebridgehealth.com lets you view test results, message your provider, request prescription refills, schedule and manage appointments, pay bills, and download your medical records. You can sign up for a portal account at your first visit or by calling us to set one up.",
+    "labs_results": "Lab results are typically available within 1 to 3 business days and will be posted to your patient portal as soon as they are ready. Your provider will reach out if anything needs attention. Routine blood work results are usually available within 24 hours.",
+    "second_opinion": "We're happy to arrange second opinions with another provider within the Carebridge network. You can also bring outside records for our specialists to review. Just let your provider know or ask us to help coordinate it.",
+    "mental_health": "We take mental health seriously. Our licensed counselors and psychiatrists offer confidential sessions for anxiety, depression, stress, grief, ADHD, sleep disorders, and more. Sessions are available in-person or through telehealth. If you're in crisis, please call 988 for the Suicide and Crisis Lifeline, available 24/7.",
+    "billing": "If you have questions about a bill or need to set up a payment plan, our billing department can help. You can reach them through the main phone line or through the patient portal. We offer interest-free payment plans for balances over $500, and our team can also help you understand your insurance explanation of benefits.",
+    "appointments_what_to_bring": "For any appointment, please bring your insurance card, a government-issued photo ID, a list of current medications with dosages, and any questions or concerns you want to discuss with your provider. For specialist visits, bring any referral paperwork and relevant test results. We recommend arriving 10 to 15 minutes early.",
+    "flu_shots": "Flu shots are available seasonally at all Carebridge locations, typically from September through March. No appointment is needed for flu shots at our walk-in clinics. Most insurance plans cover flu shots at no additional cost. We also offer high-dose flu vaccines for patients 65 and older.",
+    "how_long_appointment": "Appointment length depends on the type of visit. Primary care consultations and urgent care visits are typically 30 minutes. Annual wellness exams and physical therapy sessions are 60 minutes. Telehealth and mental health consultations are about 30 minutes. Your provider may spend more time with you if needed."
+  }
+}

@@ -1,0 +1,24 @@
+# Web framework
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.34.0,<1.0.0
+
+# Database
+supabase>=2.11.0,<3.0.0
+
+# Settings / env
+pydantic-settings>=2.7.0,<3.0.0
+python-dotenv>=1.0.0,<2.0.0
+
+# Google Calendar API (OAuth 2.0)
+google-api-python-client>=2.160.0,<3.0.0
+google-auth>=2.38.0,<3.0.0
+google-auth-oauthlib>=1.2.0,<2.0.0
+
+# SMS
+twilio>=9.4.0,<10.0.0
+
+# HTTP client
+httpx>=0.28.0
+
+# Timezone data (required on Windows, harmless on macOS)
+tzdata>=2024.1
