@@ -2,7 +2,7 @@
 
 import { useEffect, useState, use } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Clock, Calendar } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { OutcomeBadge } from "@/components/outcome-badge";
@@ -45,63 +45,84 @@ export default function CallDetailPage({
     <div className="space-y-6">
       <Link
         href="/calls"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-cb-blue hover:underline"
       >
-        <ArrowLeft className="h-4 w-4" /> Back to calls
+        <ArrowLeft className="h-4 w-4" /> Back to Call Log
       </Link>
 
       {/* Header */}
       <div className="flex items-start justify-between">
-        <div>
-          <h2 className="text-2xl font-semibold">
-            {call.caller_name || "Unknown Caller"}
-          </h2>
-          <p className="text-muted-foreground">
-            {formatPhone(call.caller_phone)}
-          </p>
+        <div className="flex items-center gap-4">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-cb-ice text-cb-blue">
+            <span className="text-lg font-bold">
+              {(call.caller_name || "?")[0].toUpperCase()}
+            </span>
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-cb-navy">
+              {call.caller_name || "Unknown Caller"}
+            </h2>
+            <p className="text-muted-foreground">
+              {formatPhone(call.caller_phone)}
+            </p>
+          </div>
         </div>
         <OutcomeBadge outcome={call.outcome} />
       </div>
 
+      {/* Meta row */}
+      <div className="flex gap-6 text-sm text-muted-foreground">
+        <span className="flex items-center gap-1.5">
+          <Calendar className="h-3.5 w-3.5" />
+          {formatDateTime(call.started_at)}
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Clock className="h-3.5 w-3.5" />
+          {formatDuration(call.duration_seconds)}
+        </span>
+      </div>
+
       {/* Summary */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm">Call Summary</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2 text-sm">
-          <p>
-            <span className="text-muted-foreground">Started:</span>{" "}
-            {formatDateTime(call.started_at)}
-          </p>
-          <p>
-            <span className="text-muted-foreground">Duration:</span>{" "}
-            {formatDuration(call.duration_seconds)}
-          </p>
-          {call.summary && <p>{call.summary}</p>}
-        </CardContent>
-      </Card>
+      {call.summary && (
+        <Card className="border-0 shadow-sm">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold text-cb-navy">
+              Call Summary
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-[13px] leading-relaxed text-muted-foreground">
+              {call.summary}
+            </p>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Transcript */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-sm">Transcript</CardTitle>
+      <Card className="border-0 shadow-sm">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-semibold text-cb-navy">
+            Transcript
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <Transcript turns={call.transcript || []} />
+          <Transcript turns={call.transcript ?? []} />
         </CardContent>
       </Card>
 
       {/* Linked appointments */}
       {call.appointments && call.appointments.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Appointments</CardTitle>
+        <Card className="border-0 shadow-sm">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold text-cb-navy">
+              Appointments
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {call.appointments.map((apt) => (
               <div
                 key={apt.id}
-                className="flex items-center justify-between rounded-md border px-3 py-2 text-sm"
+                className="flex items-center justify-between rounded-lg bg-[var(--surface)] px-4 py-2.5 text-sm"
               >
                 <span>
                   {formatDateTime(apt.start_time)} &ndash;{" "}
@@ -116,15 +137,17 @@ export default function CallDetailPage({
 
       {/* Linked messages */}
       {call.messages && call.messages.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Messages</CardTitle>
+        <Card className="border-0 shadow-sm">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold text-cb-navy">
+              Messages
+            </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {call.messages.map((msg) => (
               <div
                 key={msg.id}
-                className="flex items-start justify-between rounded-md border px-3 py-2 text-sm"
+                className="flex items-start justify-between rounded-lg bg-[var(--surface)] px-4 py-2.5 text-sm"
               >
                 <p>{msg.message_text}</p>
                 <UrgencyBadge urgency={msg.urgency} />

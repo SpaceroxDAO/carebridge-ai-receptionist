@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { DM_Sans, DM_Mono } from "next/font/google";
 import { Sidebar } from "@/components/sidebar";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const dmSans = DM_Sans({
+  variable: "--font-sans",
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const dmMono = DM_Mono({
+  variable: "--font-mono",
   subsets: ["latin"],
+  weight: ["400"],
 });
 
 export const metadata: Metadata = {
-  title: "Carebridge AI Receptionist",
-  description: "Dashboard for the Carebridge Health Systems AI receptionist",
+  title: "Carebridge Health Systems",
+  description: "AI Receptionist Dashboard — Carebridge Health Systems",
 };
 
 export default function RootLayout({
@@ -25,12 +27,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className={`${dmSans.variable} ${dmMono.variable} antialiased`}>
         <div className="flex h-screen">
           <Sidebar />
-          <main className="flex-1 overflow-y-auto p-8">{children}</main>
+          <main className="flex-1 overflow-y-auto bg-[var(--surface)]">
+            <div className="mx-auto max-w-6xl px-8 py-8">{children}</div>
+          </main>
         </div>
       </body>
     </html>

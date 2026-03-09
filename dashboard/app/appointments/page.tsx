@@ -26,20 +26,26 @@ export default function AppointmentsPage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-semibold">Appointments</h2>
+      <div>
+        <h2 className="text-2xl font-bold text-cb-navy">Appointments</h2>
+        <p className="text-sm text-muted-foreground">
+          All scheduled, rescheduled, and cancelled appointments
+        </p>
+      </div>
 
-      <div className="flex gap-1">
+      <div className="flex gap-1.5">
         {statuses.map((s) => (
           <Button
             key={s || "all"}
             variant={status === s ? "default" : "outline"}
             size="sm"
+            className={status === s ? "" : "border-0 bg-white shadow-sm"}
             onClick={() => {
               setStatus(s);
               setPage(1);
             }}
           >
-            {s || "All"}
+            {s ? s.charAt(0).toUpperCase() + s.slice(1) : "All"}
           </Button>
         ))}
       </div>
@@ -53,25 +59,34 @@ export default function AppointmentsPage() {
       ) : data?.data.length ? (
         <div className="space-y-3">
           {data.data.map((apt) => (
-            <Card key={apt.id}>
+            <Card key={apt.id} className="card-hover border-0 shadow-sm">
               <CardContent className="flex items-start justify-between py-4">
-                <div className="space-y-1">
-                  <p className="font-medium">
-                    {apt.caller_name || "Unknown"} &middot;{" "}
-                    {formatPhone(apt.caller_phone)}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {formatDateTime(apt.start_time)} &ndash;{" "}
-                    {formatDateTime(apt.end_time)}
-                  </p>
-                  {apt.call_log_id && (
-                    <Link
-                      href={`/calls/${apt.call_log_id}`}
-                      className="text-xs text-primary hover:underline"
-                    >
-                      View related call
-                    </Link>
-                  )}
+                <div className="flex items-center gap-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cb-ice text-cb-blue">
+                    <span className="text-sm font-semibold">
+                      {(apt.caller_name || "?")[0].toUpperCase()}
+                    </span>
+                  </div>
+                  <div className="space-y-0.5">
+                    <p className="font-semibold text-cb-navy">
+                      {apt.caller_name || "Unknown"}{" "}
+                      <span className="font-normal text-muted-foreground">
+                        &middot; {formatPhone(apt.caller_phone)}
+                      </span>
+                    </p>
+                    <p className="text-[13px] text-muted-foreground">
+                      {formatDateTime(apt.start_time)} &ndash;{" "}
+                      {formatDateTime(apt.end_time)}
+                    </p>
+                    {apt.call_log_id && (
+                      <Link
+                        href={`/calls/${apt.call_log_id}`}
+                        className="text-xs font-medium text-cb-blue hover:underline"
+                      >
+                        View related call
+                      </Link>
+                    )}
+                  </div>
                 </div>
                 <OutcomeBadge outcome={apt.status} />
               </CardContent>
@@ -87,6 +102,7 @@ export default function AppointmentsPage() {
           <Button
             variant="outline"
             size="sm"
+            className="border-0 bg-white shadow-sm"
             disabled={page <= 1}
             onClick={() => setPage((p) => p - 1)}
           >
@@ -98,6 +114,7 @@ export default function AppointmentsPage() {
           <Button
             variant="outline"
             size="sm"
+            className="border-0 bg-white shadow-sm"
             disabled={page >= totalPages}
             onClick={() => setPage((p) => p + 1)}
           >

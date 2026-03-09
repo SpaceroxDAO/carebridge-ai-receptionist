@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -21,42 +22,48 @@ export default function CallsPage() {
     [page, search, outcome]
   );
   const { data, loading } = usePolling<PaginatedResponse<CallLog>>(fetcher);
-
   const totalPages = data ? Math.ceil(data.total / data.per_page) : 1;
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-semibold">Calls</h2>
+      <div>
+        <h2 className="text-2xl font-bold text-cb-navy">Call Log</h2>
+        <p className="text-sm text-muted-foreground">
+          Browse and search all incoming call records
+        </p>
+      </div>
 
-      {/* Search and filters */}
       <div className="flex flex-wrap items-center gap-3">
-        <Input
-          placeholder="Search name or phone..."
-          className="max-w-xs"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setPage(1);
-          }}
-        />
-        <div className="flex gap-1">
+        <div className="relative max-w-xs flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Search name or phone..."
+            className="border-0 bg-white pl-9 shadow-sm"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+          />
+        </div>
+        <div className="flex gap-1.5">
           {outcomes.map((o) => (
             <Button
               key={o || "all"}
               variant={outcome === o ? "default" : "outline"}
               size="sm"
+              className={outcome === o ? "" : "border-0 bg-white shadow-sm"}
               onClick={() => {
                 setOutcome(o);
                 setPage(1);
               }}
             >
-              {o || "All"}
+              {o ? o.charAt(0).toUpperCase() + o.slice(1) : "All"}
             </Button>
           ))}
         </div>
       </div>
 
-      {/* Call list */}
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 5 }).map((_, i) => (
@@ -73,12 +80,12 @@ export default function CallsPage() {
         <p className="text-sm text-muted-foreground">No calls found.</p>
       )}
 
-      {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center justify-center gap-4">
           <Button
             variant="outline"
             size="sm"
+            className="border-0 bg-white shadow-sm"
             disabled={page <= 1}
             onClick={() => setPage((p) => p - 1)}
           >
@@ -90,6 +97,7 @@ export default function CallsPage() {
           <Button
             variant="outline"
             size="sm"
+            className="border-0 bg-white shadow-sm"
             disabled={page >= totalPages}
             onClick={() => setPage((p) => p + 1)}
           >

@@ -1,16 +1,16 @@
 import { Badge } from "@/components/ui/badge";
 
-const colors: Record<string, string> = {
-  urgent: "bg-red-100 text-red-800",
-  normal: "bg-blue-100 text-blue-800",
-  low: "bg-gray-100 text-gray-600",
+const styles: Record<string, string> = {
+  urgent: "bg-red-50 text-red-700 border-red-200",
+  normal: "bg-cb-ice text-cb-blue border-[var(--cb-sky)]/30",
+  low: "bg-gray-50 text-gray-500 border-gray-200",
 };
 
 export function UrgencyBadge({ urgency }: { urgency: string }) {
   return (
     <Badge
-      variant="secondary"
-      className={colors[urgency] || "bg-gray-100 text-gray-800"}
+      variant="outline"
+      className={`text-[11px] font-medium capitalize ${styles[urgency] || "bg-gray-50 text-gray-600 border-gray-200"}`}
     >
       {urgency}
     </Badge>

@@ -25,20 +25,26 @@ export default function MessagesPage() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-semibold">Messages</h2>
+      <div>
+        <h2 className="text-2xl font-bold text-cb-navy">Messages</h2>
+        <p className="text-sm text-muted-foreground">
+          Messages left by callers for the care team
+        </p>
+      </div>
 
-      <div className="flex gap-1">
+      <div className="flex gap-1.5">
         {urgencies.map((u) => (
           <Button
             key={u || "all"}
             variant={urgency === u ? "default" : "outline"}
             size="sm"
+            className={urgency === u ? "" : "border-0 bg-white shadow-sm"}
             onClick={() => {
               setUrgency(u);
               setPage(1);
             }}
           >
-            {u || "All"}
+            {u ? u.charAt(0).toUpperCase() + u.slice(1) : "All"}
           </Button>
         ))}
       </div>
@@ -52,14 +58,18 @@ export default function MessagesPage() {
       ) : data?.data.length ? (
         <div className="space-y-3">
           {data.data.map((msg) => (
-            <Card key={msg.id}>
+            <Card key={msg.id} className="card-hover border-0 shadow-sm">
               <CardContent className="flex items-start justify-between py-4">
                 <div className="space-y-1">
-                  <p className="font-medium">
-                    {msg.caller_name || "Unknown"} &middot;{" "}
-                    {formatPhone(msg.caller_phone)}
+                  <p className="font-semibold text-cb-navy">
+                    {msg.caller_name || "Unknown"}{" "}
+                    <span className="font-normal text-muted-foreground">
+                      &middot; {formatPhone(msg.caller_phone)}
+                    </span>
                   </p>
-                  <p className="text-sm">{msg.message_text}</p>
+                  <p className="text-[13px] leading-relaxed">
+                    {msg.message_text}
+                  </p>
                   <p className="text-xs text-muted-foreground">
                     {formatDateTime(msg.created_at)}
                   </p>
@@ -78,6 +88,7 @@ export default function MessagesPage() {
           <Button
             variant="outline"
             size="sm"
+            className="border-0 bg-white shadow-sm"
             disabled={page <= 1}
             onClick={() => setPage((p) => p - 1)}
           >
@@ -89,6 +100,7 @@ export default function MessagesPage() {
           <Button
             variant="outline"
             size="sm"
+            className="border-0 bg-white shadow-sm"
             disabled={page >= totalPages}
             onClick={() => setPage((p) => p + 1)}
           >
