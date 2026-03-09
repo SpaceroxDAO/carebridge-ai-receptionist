@@ -21,7 +21,7 @@ const sections = [
   {
     label: "AI Receptionist",
     items: [
-      { href: "/", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/overview", label: "Dashboard", icon: LayoutDashboard },
       { href: "/calls", label: "Call Log", icon: Phone },
       { href: "/messages", label: "Messages", icon: MessageSquare },
       { href: "/appointments", label: "Appointments", icon: CalendarDays },
@@ -86,7 +86,7 @@ export function Sidebar() {
             <div className="space-y-0.5">
               {section.items.map(({ href, label, icon: Icon }) => {
                 const active =
-                  href === "/" ? pathname === "/" : pathname.startsWith(href);
+                  pathname === href || (href !== "/overview" && pathname.startsWith(href));
                 return (
                   <Link
                     key={href}

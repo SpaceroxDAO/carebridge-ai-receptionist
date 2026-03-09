@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Search, ChevronRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -38,7 +39,8 @@ export default function PatientsPage() {
 
       <div className="space-y-2">
         {filtered.map((p) => (
-          <Card key={p.id} className="card-hover border-0 shadow-sm cursor-pointer">
+          <Link key={p.id} href={`/patients/${p.id}`}>
+          <Card className="card-hover border-0 shadow-sm cursor-pointer">
             <CardContent className="flex items-center justify-between py-4">
               <div className="flex items-center gap-4">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cb-ice text-cb-blue">
@@ -92,6 +94,7 @@ export default function PatientsPage() {
               </div>
             </CardContent>
           </Card>
+          </Link>
         ))}
       </div>
     </div>

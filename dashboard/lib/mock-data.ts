@@ -72,7 +72,50 @@ export interface Claim {
   insurance: string;
 }
 
+export interface Vital {
+  date: string;
+  bp: string;
+  hr: number;
+  temp: string;
+  rr: number;
+  o2sat: number;
+  weight: string;
+  height: string;
+  bmi: string;
+}
+
+export interface Immunization {
+  vaccine: string;
+  date: string;
+  site: string;
+  lot: string;
+}
+
+// Adam Boyle's comprehensive EHR data (returning patient with real appointment data)
+export const adamBoyleVitals: Vital[] = [
+  { date: "2026-03-03", bp: "122/78", hr: 72, temp: "98.4°F", rr: 16, o2sat: 98, weight: "185 lbs", height: "5'11\"", bmi: "25.8" },
+  { date: "2025-12-10", bp: "118/74", hr: 68, temp: "98.6°F", rr: 14, o2sat: 99, weight: "183 lbs", height: "5'11\"", bmi: "25.5" },
+  { date: "2025-09-15", bp: "124/80", hr: 74, temp: "98.2°F", rr: 16, o2sat: 98, weight: "186 lbs", height: "5'11\"", bmi: "25.9" },
+  { date: "2025-06-22", bp: "120/76", hr: 70, temp: "98.6°F", rr: 15, o2sat: 99, weight: "184 lbs", height: "5'11\"", bmi: "25.7" },
+];
+
+export const adamBoyleImmunizations: Immunization[] = [
+  { vaccine: "Influenza (Fluzone Quad)", date: "2025-10-15", site: "Left Deltoid", lot: "FL-2025-4891" },
+  { vaccine: "Tdap (Boostrix)", date: "2023-04-20", site: "Right Deltoid", lot: "TD-2023-7712" },
+  { vaccine: "COVID-19 (Pfizer Bivalent)", date: "2024-09-28", site: "Left Deltoid", lot: "CV-2024-3305" },
+  { vaccine: "Hepatitis B (Engerix-B) — Series Complete", date: "2020-03-10", site: "Right Deltoid", lot: "HB-2020-1128" },
+];
+
 export const patients: Patient[] = [
+  {
+    id: "P-10000", mrn: "MRN-990142", firstName: "Adam", lastName: "Boyle",
+    dob: "1992-06-15", gender: "Male", phone: "(848) 466-8825", email: "adamxboyle@gmail.com",
+    address: "24 Riverside Dr, Princeton, NJ 08540",
+    insurance: "Aetna PPO", pcp: "Dr. Sarah Williams",
+    status: "active", lastVisit: "2026-03-03",
+    allergies: ["Amoxicillin"],
+    conditions: ["Seasonal Allergies", "Mild Lumbar Disc Herniation"],
+  },
   {
     id: "P-10001", mrn: "MRN-884721", firstName: "Margaret", lastName: "Chen",
     dob: "1958-03-14", gender: "Female", phone: "(212) 555-0147", email: "m.chen@email.com",
@@ -149,6 +192,22 @@ export const patients: Patient[] = [
 
 export const encounters: Encounter[] = [
   {
+    id: "E-50000", patientName: "Adam Boyle", mrn: "MRN-990142",
+    date: "2026-03-03", provider: "Dr. Sarah Williams", type: "Follow-Up",
+    department: "Primary Care", status: "completed",
+    chiefComplaint: "Follow-up for seasonal allergies and lower back pain. Reports improved symptoms with current allergy regimen. Lumbar pain intermittent, worse with prolonged sitting.",
+    assessment: "Seasonal allergic rhinitis — well controlled on Zyrtec. Mild L4-L5 disc herniation — stable on imaging. No radiculopathy. ROM preserved. BMI 25.8, vitals within normal limits.",
+    plan: "Continue Cetirizine 10mg daily. Continue Meloxicam 15mg PRN for back pain (max 10 days/month). Physical therapy 2x/week for core strengthening. Ergonomic workstation assessment recommended. Annual wellness visit due — schedule within 3 months. Return in 12 weeks or sooner if worsening.",
+  },
+  {
+    id: "E-49999", patientName: "Adam Boyle", mrn: "MRN-990142",
+    date: "2025-12-10", provider: "Dr. Sarah Williams", type: "Follow-Up",
+    department: "Primary Care", status: "completed",
+    chiefComplaint: "Routine follow-up. New complaint of intermittent lower back pain for 6 weeks after gym injury.",
+    assessment: "MRI L-spine shows mild L4-L5 disc bulge without nerve root compression. Straight leg raise negative bilaterally. Neurologically intact. No red flags.",
+    plan: "Conservative management: NSAIDs PRN, physical therapy referral, avoid heavy lifting. MRI reviewed with patient. Follow-up in 3 months.",
+  },
+  {
     id: "E-50001", patientName: "Margaret Chen", mrn: "MRN-884721",
     date: "2026-03-05", provider: "Dr. Sarah Williams", type: "Follow-Up",
     department: "Internal Medicine", status: "completed",
@@ -205,6 +264,9 @@ export const encounters: Encounter[] = [
 ];
 
 export const medications: Medication[] = [
+  { id: "RX-100", patientName: "Adam Boyle", mrn: "MRN-990142", medication: "Cetirizine (Zyrtec)", dosage: "10mg", frequency: "Once daily", prescriber: "Dr. Sarah Williams", startDate: "2025-03-15", refills: 11, status: "active" },
+  { id: "RX-101", patientName: "Adam Boyle", mrn: "MRN-990142", medication: "Meloxicam", dosage: "15mg", frequency: "Once daily PRN", prescriber: "Dr. Sarah Williams", startDate: "2025-12-10", refills: 3, status: "active" },
+  { id: "RX-102", patientName: "Adam Boyle", mrn: "MRN-990142", medication: "Fluticasone Nasal Spray", dosage: "50mcg/spray", frequency: "2 sprays each nostril daily", prescriber: "Dr. Sarah Williams", startDate: "2025-03-15", refills: 5, status: "active" },
   { id: "RX-001", patientName: "Margaret Chen", mrn: "MRN-884721", medication: "Metformin", dosage: "1000mg", frequency: "Twice daily", prescriber: "Dr. Sarah Williams", startDate: "2026-03-05", refills: 5, status: "active" },
   { id: "RX-002", patientName: "Margaret Chen", mrn: "MRN-884721", medication: "Jardiance (Empagliflozin)", dosage: "10mg", frequency: "Once daily", prescriber: "Dr. Sarah Williams", startDate: "2026-03-05", refills: 5, status: "active" },
   { id: "RX-003", patientName: "Margaret Chen", mrn: "MRN-884721", medication: "Lisinopril", dosage: "20mg", frequency: "Once daily", prescriber: "Dr. Sarah Williams", startDate: "2025-06-15", refills: 3, status: "active" },
@@ -224,6 +286,22 @@ export const medications: Medication[] = [
 ];
 
 export const labResults: LabResult[] = [
+  {
+    id: "L-100", patientName: "Adam Boyle", mrn: "MRN-990142",
+    testName: "Annual Wellness Panel", orderedBy: "Dr. Sarah Williams",
+    orderDate: "2025-12-10", resultDate: "2025-12-11", status: "completed",
+    results: [
+      { name: "Glucose, Fasting", value: "92", unit: "mg/dL", range: "70-100", flag: "normal" },
+      { name: "Total Cholesterol", value: "198", unit: "mg/dL", range: "<200", flag: "normal" },
+      { name: "LDL", value: "118", unit: "mg/dL", range: "<130", flag: "normal" },
+      { name: "HDL", value: "52", unit: "mg/dL", range: ">40", flag: "normal" },
+      { name: "Triglycerides", value: "140", unit: "mg/dL", range: "<150", flag: "normal" },
+      { name: "TSH", value: "2.4", unit: "mIU/L", range: "0.4-4.0", flag: "normal" },
+      { name: "Vitamin D, 25-Hydroxy", value: "28", unit: "ng/mL", range: "30-100", flag: "low" },
+      { name: "CBC — WBC", value: "6.8", unit: "K/uL", range: "4.5-11.0", flag: "normal" },
+      { name: "CBC — Hemoglobin", value: "15.4", unit: "g/dL", range: "13.5-17.5", flag: "normal" },
+    ],
+  },
   {
     id: "L-001", patientName: "Margaret Chen", mrn: "MRN-884721",
     testName: "Comprehensive Metabolic Panel", orderedBy: "Dr. Sarah Williams",
@@ -288,6 +366,9 @@ export const labResults: LabResult[] = [
 ];
 
 export const claims: Claim[] = [
+  { id: "CLM-8000", patientName: "Adam Boyle", mrn: "MRN-990142", serviceDate: "2026-03-03", provider: "Dr. Sarah Williams", cptCode: "99214", description: "Office Visit — Established Patient (Moderate)", billed: 250, allowed: 185, paid: 148, status: "paid", insurance: "Aetna PPO" },
+  { id: "CLM-7999", patientName: "Adam Boyle", mrn: "MRN-990142", serviceDate: "2025-12-10", provider: "Dr. Sarah Williams", cptCode: "99214", description: "Office Visit — Established Patient (Moderate)", billed: 250, allowed: 185, paid: 148, status: "paid", insurance: "Aetna PPO" },
+  { id: "CLM-7998", patientName: "Adam Boyle", mrn: "MRN-990142", serviceDate: "2025-12-10", provider: "Quest Diagnostics", cptCode: "80050", description: "General Health Panel", billed: 180, allowed: 65, paid: 52, status: "paid", insurance: "Aetna PPO" },
   { id: "CLM-8001", patientName: "Margaret Chen", mrn: "MRN-884721", serviceDate: "2026-03-05", provider: "Dr. Sarah Williams", cptCode: "99214", description: "Office Visit — Established Patient (Moderate)", billed: 250, allowed: 185, paid: 148, status: "paid", insurance: "Aetna PPO" },
   { id: "CLM-8002", patientName: "Margaret Chen", mrn: "MRN-884721", serviceDate: "2026-03-06", provider: "Quest Diagnostics", cptCode: "80053", description: "Comprehensive Metabolic Panel", billed: 120, allowed: 42, paid: 33.60, status: "paid", insurance: "Aetna PPO" },
   { id: "CLM-8003", patientName: "James Rodriguez", mrn: "MRN-773692", serviceDate: "2026-03-07", provider: "Dr. Michael Torres", cptCode: "99215", description: "Office Visit — Established Patient (High)", billed: 350, allowed: 265, paid: 212, status: "paid", insurance: "BCBS" },

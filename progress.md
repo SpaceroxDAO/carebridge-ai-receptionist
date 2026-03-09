@@ -100,6 +100,10 @@
 Per plan.md: API auth, webhook signature verification, call transfer, voicemail routing, reminder SMS, multi-calendar, email notifications, weekly analytics, granular error handling.
 
 ## Ad-hoc Changes
+- **Landing page + chat widget**: Built Carebridge landing page (patient portal + provider login), restructured Next.js with route groups `(dashboard)`, built custom Vapi chat widget calling `/chat/web` API with SSE streaming (the official VapiWidget SDK v0.1.1 has a bug causing 400 errors). Diagnosed trailing `\n` in Vercel env vars breaking UUID validation.
+- **Interactive appointments**: Added PATCH/DELETE appointment endpoints with Google Calendar sync, interactive appointment cards (reschedule/cancel/rebook), SERVICE_TYPES from business_config.json
+- **Patient detail page**: `/patients/[id]` with real API appointments + mocked EHR data for Adam Boyle (vitals, encounters, medications, labs, immunizations, billing)
+- **API enhancements**: Added `name` filter to GET /api/appointments, single appointment endpoint, PATCH/DELETE with Google Calendar sync
 - Created DEMO_STORY.md (not in original plan.md) — comprehensive demo presentation guide
 - Created DEMO_PREP.md in parent /Vapi/ directory — initial research notes
 - Installed Vapi CLI, MCP server, and 8 Claude Code skills
@@ -157,6 +161,32 @@ Scaffolded Next.js 16 + TypeScript + Tailwind v4 + shadcn/ui (new-york). Build p
 | app/calls/[id]/page.tsx | Call detail: summary, transcript, linked records |
 | app/messages/page.tsx | Messages: urgency filter, pagination |
 | app/appointments/page.tsx | Appointments: status filter, pagination |
+
+## EHR Mock Pages — Done
+
+Added 6 EHR/EMR demo pages with comprehensive dummy data to showcase integration capability during demos. All use static mock data (only AI Receptionist pages use real API data).
+
+| Page | Description |
+|------|-------------|
+| /patients | Patient directory — search, demographics, conditions, allergies |
+| /encounters | Clinical encounters — SOAP notes, status filters |
+| /medications | Medication list — Rx details, prescriber, refills |
+| /labs | Lab results — test values with HIGH/LOW/CRITICAL flags |
+| /billing | Claims & billing — CPT codes, billed/paid, status filters |
+| /analytics | System analytics — 8 KPI cards + department performance table |
+
+Sidebar restructured into 3 sections: AI Receptionist, Clinical, Operations.
+Mock data in `dashboard/lib/mock-data.ts` (8 patients, 7 encounters, 16 meds, 6 labs, 8 claims).
+
+**Deployed**: https://dashboard-lime-mu-42.vercel.app
+**GitHub**: pushed to SpaceroxDAO/carebridge-ai-receptionist (starter-with-plan branch)
+
+## Deployed Dashboard Features
+- **Landing page**: https://dashboard-lime-mu-42.vercel.app — Carebridge branded, patient/provider login portals, services grid, Emma AI promo section
+- **Vapi chat widget**: Custom-built chat component using Vapi `/chat/web` API with SSE streaming. Branded header, typing indicators, session continuity.
+- **Interactive appointments**: Reschedule (with date/time/service type pickers), cancel (soft delete + Google Calendar sync), rebook cancelled appointments
+- **Patient detail**: Real appointment data from API + mocked EHR data (Adam Boyle demo record)
+- **Route structure**: Landing page at `/`, dashboard behind `(dashboard)` route group with sidebar at `/overview`, `/calls`, `/appointments`, etc.
 
 ## What's Next
 **Phase 8: Deploy-Ready Polish** — Railway deployment config, logging migration.

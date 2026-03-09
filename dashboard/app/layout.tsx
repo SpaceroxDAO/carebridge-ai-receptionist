@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { DM_Sans, DM_Mono } from "next/font/google";
-import { Sidebar } from "@/components/sidebar";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -17,7 +16,7 @@ const dmMono = DM_Mono({
 
 export const metadata: Metadata = {
   title: "Carebridge Health Systems",
-  description: "AI Receptionist Dashboard — Carebridge Health Systems",
+  description: "Carebridge Health Systems — 150+ Hospitals, 1,800 Clinics, 22 States",
 };
 
 export default function RootLayout({
@@ -28,12 +27,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${dmSans.variable} ${dmMono.variable} antialiased`}>
-        <div className="flex h-screen">
-          <Sidebar />
-          <main className="flex-1 overflow-y-auto bg-[var(--surface)]">
-            <div className="mx-auto max-w-6xl px-8 py-8">{children}</div>
-          </main>
-        </div>
+        {children}
       </body>
     </html>
   );
