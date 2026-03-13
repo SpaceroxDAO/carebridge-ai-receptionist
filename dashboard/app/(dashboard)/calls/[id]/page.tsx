@@ -2,7 +2,7 @@
 
 import { useEffect, useState, use } from "react";
 import Link from "next/link";
-import { ArrowLeft, Clock, Calendar } from "lucide-react";
+import { ArrowLeft, Clock, Calendar, ChevronDown } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { OutcomeBadge } from "@/components/outcome-badge";
@@ -20,6 +20,7 @@ export default function CallDetailPage({
   const { id } = use(params);
   const [call, setCall] = useState<CallLog | null>(null);
   const [loading, setLoading] = useState(true);
+  const [transcriptOpen, setTranscriptOpen] = useState(false);
 
   useEffect(() => {
     fetchCall(Number(id))
@@ -98,17 +99,62 @@ export default function CallDetailPage({
         </Card>
       )}
 
-      {/* Transcript */}
+      {/* Transcript (collapsed by default) */}
       <Card className="border-0 shadow-sm">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-semibold text-cb-navy">
-            Transcript
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Transcript turns={call.transcript ?? []} />
-        </CardContent>
+        <button
+          onClick={() => setTranscriptOpen((o) => !o)}
+          className="flex w-full items-center justify-between px-6 py-4"
+        >
+          <span className="text-sm font-semibold text-cb-navy">Transcript</span>
+          <ChevronDown
+            className={`h-4 w-4 text-muted-foreground transition-transform ${transcriptOpen ? "rotate-180" : ""}`}
+          />
+        </button>
+        {transcriptOpen && (
+          <CardContent className="pt-0">
+            <Transcript turns={call.transcript ?? []} />
+          </CardContent>
+        )}
       </Card>
+
+      {/* Structured Outputs */}
+      {call.structured_outputs && (() => {
+        try {
+          const outputs = JSON.parse(call.structured_outputs);
+          const entries = Object.entries(outputs).filter(([, v]) => v !== null && v !== "" && v !== undefined);
+          if (entries.length === 0) return null;
+          return (
+            <Card className="border-0 shadow-sm">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-semibold text-cb-navy">
+                  Call Insights
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {entries.map(([key, value]) => (
+                    <div
+                      key={key}
+                      className="rounded-lg bg-[var(--surface)] px-4 py-3"
+                    >
+                      <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+                        {key.replace(/_/g, " ")}
+                      </p>
+                      <p className="mt-0.5 text-[13px] font-semibold text-cb-navy">
+                        {typeof value === "boolean"
+                          ? value ? "Yes" : "No"
+                          : String(value)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          );
+        } catch {
+          return null;
+        }
+      })()}
 
       {/* Linked appointments */}
       {call.appointments && call.appointments.length > 0 && (

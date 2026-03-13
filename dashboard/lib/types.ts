@@ -9,6 +9,7 @@ export interface CallLog {
   summary: string;
   transcript: TranscriptTurn[];
   outcome: string;
+  structured_outputs: string | null;
   created_at: string | null;
   // Joined in detail view
   appointments?: Appointment[];

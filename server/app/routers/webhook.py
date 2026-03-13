@@ -216,6 +216,47 @@ async def handle_end_of_call_report(message: dict) -> dict:
     # Determine outcome from analysis or default
     outcome = message.get("analysis", {}).get("structuredData", {}).get("outcome", "inquiry")
 
+    # --- Structured outputs extraction ---
+    # Vapi sends structured outputs in artifact.structuredOutputs as a dict
+    # keyed by output ID, each value has {name, result}
+    # e.g. {"abc-123": {"name": "Appointment Type", "result": "Primary Care"}}
+    structured_outputs = {}
+    artifact = message.get("artifact", {})
+
+    # Path 1: artifact.structuredOutputs (dict keyed by output ID)
+    raw_outputs = artifact.get("structuredOutputs", {})
+    if isinstance(raw_outputs, dict):
+        for output_id, output_data in raw_outputs.items():
+            if isinstance(output_data, dict):
+                name = output_data.get("name", "")
+                result = output_data.get("result", output_data.get("value", ""))
+                if name:
+                    structured_outputs[name] = result
+    elif isinstance(raw_outputs, list):
+        # Fallback: list format [{name, value/result}]
+        for so in raw_outputs:
+            name = so.get("name", so.get("label", ""))
+            value = so.get("value", so.get("result", ""))
+            if name:
+                structured_outputs[name] = value
+
+    # Path 2: artifact.structuredData (if present)
+    struct_data = artifact.get("structuredData", {})
+    if isinstance(struct_data, dict):
+        for k, v in struct_data.items():
+            if k not in structured_outputs:
+                structured_outputs[k] = v
+
+    # Path 3: analysis.structuredData (Vapi's analysis block)
+    analysis_data = message.get("analysis", {}).get("structuredData", {})
+    if isinstance(analysis_data, dict):
+        for k, v in analysis_data.items():
+            if k not in structured_outputs:
+                structured_outputs[k] = v
+
+    if structured_outputs:
+        logger.info("Structured outputs captured: %s", list(structured_outputs.keys()))
+
     # Save to Supabase
     report_data = {
         "vapi_call_id": vapi_call_id,
@@ -228,6 +269,12 @@ async def handle_end_of_call_report(message: dict) -> dict:
         "transcript": json.dumps(transcript) if isinstance(transcript, list) else transcript,
         "outcome": outcome,
     }
+
+    # Add structured outputs if the column exists (graceful fallback if not)
+    if structured_outputs:
+        report_data["structured_outputs"] = json.dumps(structured_outputs)
+    else:
+        report_data["structured_outputs"] = json.dumps({})
 
     saved = save_call_report(report_data)
     logger.info("End-of-call report processed: call_id=%s, caller=%s", vapi_call_id, caller_name or caller_phone or "unknown")
@@ -490,6 +537,100 @@ async def handle_send_email(params: dict, message: dict) -> str:
     return send_email(to, subject, body)
 
 
+# ---------------------------------------------------------------------------
+# findNearestLocation — ZIP-based office locator
+# ---------------------------------------------------------------------------
+
+# Office locations with coordinates (matches carebridge_office_locations.json)
+OFFICE_LOCATIONS = [
+    {"name": "Carebridge Boston Medical Center", "address": "1200 Medical Center Drive, Suite 400, Boston, MA 02115", "phone": "(617) 555-0100", "zip": "02115", "lat": 42.3370, "lon": -71.1000, "type": "Flagship Hospital & Administrative HQ"},
+    {"name": "Carebridge Manhattan Health Center", "address": "450 Park Avenue South, 12th Floor, New York, NY 10016", "phone": "(212) 555-0200", "zip": "10016", "lat": 40.7448, "lon": -73.9832, "type": "Major Medical Center"},
+    {"name": "Carebridge Princeton Health Campus", "address": "100 Princeton Health Plaza, Princeton, NJ 08540", "phone": "(609) 555-0300", "zip": "08540", "lat": 40.3487, "lon": -74.6593, "type": "Regional Medical Center"},
+    {"name": "Carebridge Philadelphia Regional Hospital", "address": "800 Walnut Street, Suite 300, Philadelphia, PA 19107", "phone": "(215) 555-0400", "zip": "19107", "lat": 39.9480, "lon": -75.1564, "type": "Regional Hospital"},
+    {"name": "Carebridge Washington DC Medical Center", "address": "2000 K Street NW, Suite 500, Washington, DC 20006", "phone": "(202) 555-0500", "zip": "20006", "lat": 38.9025, "lon": -77.0443, "type": "Major Medical Center"},
+    {"name": "Carebridge Atlanta Health System", "address": "550 Peachtree Street NE, Suite 1200, Atlanta, GA 30308", "phone": "(404) 555-0600", "zip": "30308", "lat": 33.7704, "lon": -84.3832, "type": "Regional Hospital"},
+    {"name": "Carebridge Miami Coastal Medical Center", "address": "1400 Biscayne Boulevard, Suite 800, Miami, FL 33132", "phone": "(305) 555-0700", "zip": "33132", "lat": 25.7884, "lon": -80.1870, "type": "Major Medical Center"},
+    {"name": "Carebridge Orlando Family Health", "address": "200 South Orange Avenue, Suite 600, Orlando, FL 32801", "phone": "(407) 555-0750", "zip": "32801", "lat": 28.5383, "lon": -81.3792, "type": "Community Health Center"},
+    {"name": "Carebridge Charlotte Regional Medical", "address": "300 South Brevard Street, Charlotte, NC 28202", "phone": "(704) 555-0800", "zip": "28202", "lat": 35.2221, "lon": -80.8434, "type": "Regional Medical Center"},
+    {"name": "Carebridge Nashville Health Campus", "address": "500 Church Street, Suite 400, Nashville, TN 37219", "phone": "(615) 555-0900", "zip": "37219", "lat": 36.1623, "lon": -86.7791, "type": "Regional Hospital"},
+    {"name": "Carebridge Chicago Lakefront Medical", "address": "300 East Randolph Street, Suite 900, Chicago, IL 60601", "phone": "(312) 555-1000", "zip": "60601", "lat": 41.8842, "lon": -87.6187, "type": "Major Medical Center"},
+    {"name": "Carebridge Detroit Metro Health", "address": "150 West Jefferson Avenue, Detroit, MI 48226", "phone": "(313) 555-1100", "zip": "48226", "lat": 42.3293, "lon": -83.0458, "type": "Community Hospital"},
+    {"name": "Carebridge Columbus Community Health", "address": "100 East Broad Street, Suite 700, Columbus, OH 43215", "phone": "(614) 555-1200", "zip": "43215", "lat": 39.9611, "lon": -82.9988, "type": "Community Health Center"},
+    {"name": "Carebridge Pittsburgh Medical Center", "address": "600 Grant Street, Suite 1500, Pittsburgh, PA 15219", "phone": "(412) 555-1300", "zip": "15219", "lat": 40.4406, "lon": -79.9959, "type": "Regional Medical Center"},
+    {"name": "Carebridge Dallas Southwest Regional", "address": "1700 Pacific Avenue, Suite 2000, Dallas, TX 75201", "phone": "(214) 555-1400", "zip": "75201", "lat": 32.7876, "lon": -96.7985, "type": "Regional Hospital"},
+    {"name": "Carebridge Houston Medical Plaza", "address": "1000 Main Street, Suite 800, Houston, TX 77002", "phone": "(713) 555-1450", "zip": "77002", "lat": 29.7545, "lon": -95.3632, "type": "Major Medical Center"},
+    {"name": "Carebridge Minneapolis Health Center", "address": "250 Marquette Avenue, Suite 1000, Minneapolis, MN 55401", "phone": "(612) 555-1500", "zip": "55401", "lat": 44.9785, "lon": -93.2695, "type": "Community Health Center"},
+    {"name": "Carebridge Indianapolis Family Medicine", "address": "400 Monument Circle, Suite 500, Indianapolis, IN 46204", "phone": "(317) 555-1600", "zip": "46204", "lat": 39.7684, "lon": -86.1581, "type": "Community Health Center"},
+    {"name": "Carebridge Richmond Health System", "address": "700 East Main Street, Richmond, VA 23219", "phone": "(804) 555-1700", "zip": "23219", "lat": 37.5407, "lon": -77.4360, "type": "Regional Medical Center"},
+    {"name": "Carebridge Baltimore Harbor Medical", "address": "100 East Pratt Street, Suite 900, Baltimore, MD 21202", "phone": "(410) 555-1800", "zip": "21202", "lat": 39.2867, "lon": -76.6105, "type": "Regional Hospital"},
+    {"name": "Carebridge Hartford Community Clinic", "address": "200 Constitution Plaza, Hartford, CT 06103", "phone": "(860) 555-1900", "zip": "06103", "lat": 41.7658, "lon": -72.6734, "type": "Community Health Center"},
+    {"name": "Carebridge Milwaukee Lakeshore Health", "address": "500 North Water Street, Milwaukee, WI 53202", "phone": "(414) 555-2000", "zip": "53202", "lat": 43.0345, "lon": -87.9065, "type": "Community Hospital"},
+    {"name": "Carebridge Kansas City Medical Center", "address": "1100 Walnut Street, Suite 600, Kansas City, MO 64106", "phone": "(816) 555-2100", "zip": "64106", "lat": 39.1003, "lon": -94.5788, "type": "Regional Medical Center"},
+    {"name": "Carebridge Birmingham Southern Regional", "address": "200 20th Street North, Birmingham, AL 35203", "phone": "(205) 555-2200", "zip": "35203", "lat": 33.5186, "lon": -86.8104, "type": "Regional Hospital"},
+]
+
+# Initialize pgeocode for US ZIP lookups (lazy load)
+_nomi = None
+
+def _get_nomi():
+    global _nomi
+    if _nomi is None:
+        import pgeocode
+        _nomi = pgeocode.Nominatim("us")
+    return _nomi
+
+def _haversine(lat1, lon1, lat2, lon2):
+    """Calculate distance in miles between two lat/lon points."""
+    import math
+    R = 3959  # Earth radius in miles
+    dlat = math.radians(lat2 - lat1)
+    dlon = math.radians(lon2 - lon1)
+    a = math.sin(dlat / 2) ** 2 + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(dlon / 2) ** 2
+    return R * 2 * math.asin(math.sqrt(a))
+
+
+async def handle_find_nearest_location(params: dict, message: dict) -> str:
+    """Find the closest Carebridge office to the caller's ZIP code."""
+    zip_code = str(params.get("zip_code", "") or params.get("zip", "")).strip()
+
+    if not zip_code or len(zip_code) < 5:
+        return "I need a 5-digit ZIP code to find your nearest location. What's your ZIP code?"
+
+    try:
+        nomi = _get_nomi()
+        result = nomi.query_postal_code(zip_code)
+
+        if result is None or result.latitude != result.latitude:  # NaN check
+            return f"I couldn't find ZIP code {zip_code}. Could you double-check that for me?"
+
+        caller_lat = float(result.latitude)
+        caller_lon = float(result.longitude)
+        caller_place = result.place_name or zip_code
+
+        # Calculate distance to all offices and sort
+        distances = []
+        for loc in OFFICE_LOCATIONS:
+            dist = _haversine(caller_lat, caller_lon, loc["lat"], loc["lon"])
+            distances.append((dist, loc))
+
+        distances.sort(key=lambda x: x[0])
+
+        # Return top 3 nearest
+        parts = [f"Here are the closest Carebridge locations to {caller_place} ({zip_code}):"]
+        for i, (dist, loc) in enumerate(distances[:3], 1):
+            parts.append(
+                f"{i}. {loc['name']} — {loc['address']}. "
+                f"Phone: {loc['phone']}. Type: {loc['type']}. "
+                f"About {dist:.0f} miles away."
+            )
+
+        return " ".join(parts)
+
+    except Exception as e:
+        logger.error("findNearestLocation failed: %s", e)
+        return "I'm having trouble looking up locations right now. You can find the nearest location at www.carebridgehealth.com or call 1-800-555-2273."
+
+
 # Register all tool handlers
 TOOL_HANDLERS.update({
     "lookupCaller": handle_lookup_caller,
@@ -500,6 +641,7 @@ TOOL_HANDLERS.update({
     "getBusinessInfo": handle_get_business_info,
     "takeMessage": handle_take_message,
     "sendEmail": handle_send_email,
+    "findNearestLocation": handle_find_nearest_location,
 })
 
 

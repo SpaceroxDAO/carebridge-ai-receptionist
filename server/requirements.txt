@@ -20,5 +20,8 @@ twilio>=9.4.0,<10.0.0
 # HTTP client
 httpx>=0.28.0
 
+# Location lookup
+pgeocode>=0.4.0
+
 # Timezone data (required on Windows, harmless on macOS)
 tzdata>=2024.1

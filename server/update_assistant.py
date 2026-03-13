@@ -219,6 +219,60 @@ def upload_file_and_attach(file_path: str):
     print(f"Knowledge base ID: {result['model'].get('knowledgeBaseId', 'not set')}")
 
 
+def create_tool(name: str, description: str, parameters: dict, messages: list = None):
+    """Create a new standalone tool and add its ID to the assistant's toolIds."""
+    assistant = get_assistant()
+    server_url = assistant.get("serverUrl", "")
+
+    tool_payload = {
+        "type": "function",
+        "function": {
+            "name": name,
+            "description": description,
+            "parameters": parameters,
+        },
+        "server": {"url": server_url},
+    }
+    if messages:
+        tool_payload["messages"] = messages
+
+    resp = requests.post(f"{API_BASE}/tool", headers=HEADERS, json=tool_payload)
+    resp.raise_for_status()
+    tool_data = resp.json()
+    tool_id = tool_data["id"]
+    print(f"Created tool: {name} -> {tool_id}")
+
+    # Add to assistant's toolIds (GET-merge-PATCH)
+    model = assistant["model"]
+    tool_ids = model.get("toolIds", [])
+    tool_ids.append(tool_id)
+    model["toolIds"] = tool_ids
+    patch_assistant({"model": model})
+    print(f"Added to assistant ({len(tool_ids)} total tools)")
+    return tool_id
+
+
+def create_find_nearest_location_tool():
+    """Create the findNearestLocation standalone tool."""
+    return create_tool(
+        name="findNearestLocation",
+        description="Find the nearest Carebridge Health Systems office location based on the caller's ZIP code. Use this when the caller asks about locations, where to go, or which office is closest to them. Only requires the caller's 5-digit ZIP code.",
+        parameters={
+            "type": "object",
+            "properties": {
+                "zip_code": {
+                    "type": "string",
+                    "description": "The caller's 5-digit US ZIP code"
+                }
+            },
+            "required": ["zip_code"]
+        },
+        messages=[
+            {"type": "request-start", "content": "Let me find the closest Carebridge location to you..."}
+        ]
+    )
+
+
 def show_tools():
     """Print detailed tool config from standalone tools."""
     assistant = get_assistant()
@@ -246,9 +300,12 @@ if __name__ == "__main__":
     parser.add_argument("--show-tools", action="store_true", help="Show detailed tool config")
     parser.add_argument("--set-tool-ids", help="Comma-separated tool IDs to set on assistant (replaces inline tools)")
     parser.add_argument("--upload-file", help="Upload a file to Vapi and attach as knowledge base")
+    parser.add_argument("--create-location-tool", action="store_true", help="Create findNearestLocation standalone tool")
     args = parser.parse_args()
 
-    if args.prompt:
+    if args.create_location_tool:
+        create_find_nearest_location_tool()
+    elif args.prompt:
         update_system_prompt(args.prompt)
     elif args.server_url:
         update_server_url(args.server_url)

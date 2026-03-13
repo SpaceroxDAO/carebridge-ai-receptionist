@@ -40,6 +40,9 @@ CREATE TABLE IF NOT EXISTS messages (
     created_at TIMESTAMPTZ DEFAULT now()
 );
 
+-- Structured outputs from Vapi (captured per-call)
+ALTER TABLE call_logs ADD COLUMN IF NOT EXISTS structured_outputs JSONB DEFAULT '{}'::jsonb;
+
 -- Indexes for common queries
 CREATE INDEX IF NOT EXISTS idx_call_logs_caller_phone ON call_logs(caller_phone);
 CREATE INDEX IF NOT EXISTS idx_call_logs_created_at ON call_logs(created_at DESC);
